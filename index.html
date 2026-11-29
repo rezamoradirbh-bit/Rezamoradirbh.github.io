@@ -119,7 +119,6 @@
         .datepicker-plot-area { font-family: 'Segoe UI', Tahoma, sans-serif !important; border-radius: 12px; }
         .datepicker-day-view .table-days td span { border-radius: 8px; }
 
-        /* لیست مخاطبین در مرکز پیام */
         .recipient-list { max-height: 200px; overflow-y: auto; border: 1px solid var(--surface-hover); border-radius: 12px; padding: 10px; background: var(--bg); }
         .recipient-item { display: flex; align-items: center; gap: 10px; padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; }
         .recipient-item:last-child { border: none; }
@@ -221,7 +220,7 @@
 
     <!-- ================= MODALS ================= -->
     
-    <!-- مرکز پیام (ارسال انبوه) -->
+    <!-- مرکز پیام -->
     <div class="modal-overlay" id="msgCenterModal">
         <div class="modal-content">
             <div class="modal-header"><h3>مرکز پیام و ارسال انبوه</h3><i class="ph ph-x" style="font-size:1.5rem" onclick="closeModal('msgCenterModal')"></i></div>
@@ -240,9 +239,7 @@
                     <label style="margin:0;">انتخاب مخاطبین</label>
                     <button style="background:var(--surface-hover); border:none; color:var(--primary); font-size:0.75rem; padding:4px 8px; border-radius:6px; cursor:pointer;" onclick="toggleAllRecipients()">انتخاب همه</button>
                 </div>
-                <div class="recipient-list" id="msgRecipientList">
-                    <!-- لیست اینجا لود می‌شود -->
-                </div>
+                <div class="recipient-list" id="msgRecipientList"></div>
             </div>
 
             <div class="input-group">
@@ -262,7 +259,7 @@
             <div class="input-group"><label>شماره تماس شما</label><input type="tel" id="setAgentPhone"></div>
             <hr style="border-color: var(--surface-hover); margin: 20px 0;">
             <h4 style="color:var(--primary); margin-bottom:15px;">تنظیمات محاسبه قیمت</h4>
-            <div class="input-group"><label>قیمت پایه هر متر نوساز (تومان)</label><input type="number" id="setBasePrice" placeholder="مثلاً 100000000"></div>
+            <div class="input-group"><label>قیمت پایه هر متر نوساز (تومان)</label><input type="number" id="setBasePrice"></div>
             <div class="grid-2">
                 <div class="input-group"><label>درصد کسری هر سال (٪)</label><input type="number" id="setAgePercent"></div>
                 <div class="input-group"><label>درصد کسری بازسازی (٪)</label><input type="number" id="setRenovationPercent"></div>
@@ -640,7 +637,6 @@
             const numbers = Array.from(checkboxes).map(cb => cb.value).join(',');
             const text = document.getElementById('msgText').value;
             
-            // باز کردن اپلیکیشن پیام‌رسان گوشی (SMS)
             window.location.href = `sms:${numbers}?body=${encodeURIComponent(text)}`;
         }
 
