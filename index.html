@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>CRM املاک</title>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#F8FAFC">
+    <meta name="theme-color" content="#F1F5F9">
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     
     <!-- تقویم شمسی -->
@@ -19,15 +19,13 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
     <style>
-        /* تم رنگی روشن و مدرن (الهام گرفته از عکس) */
         :root {
             --bg: #F1F5F9;
             --surface: #FFFFFF;
             --surface-hover: #F8FAFC;
-            --primary: #0F172A; /* سرمه‌ای تیره */
-            --primary-light: #1E293B;
-            --accent: #F97316; /* نارنجی */
-            --teal: #14B8A6; /* فیروزه‌ای */
+            --primary: #0F172A;
+            --accent: #F97316;
+            --teal: #14B8A6;
             --text: #1E293B;
             --text-dim: #64748B;
             --danger: #EF4444;
@@ -40,7 +38,6 @@
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background-color: var(--bg); color: var(--text); padding-bottom: calc(var(--nav-height) + 20px); overflow-x: hidden; }
 
-        /* هدر */
         header { position: sticky; top: 0; z-index: 90; display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: var(--primary); color: white; border-radius: 0 0 20px 20px; box-shadow: 0 4px 15px rgba(15,23,42,0.2); }
         .logo { font-size: 1.3rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
         .menu-container { position: relative; }
@@ -50,17 +47,14 @@
         .dropdown-item { padding: 15px; display: flex; align-items: center; gap: 10px; font-size: 0.85rem; cursor: pointer; color: var(--text); border-bottom: 1px solid #F1F5F9; }
         .dropdown-item:last-child { border: none; } .dropdown-item:active { background: var(--surface-hover); } .dropdown-item.danger { color: var(--danger); }
 
-        /* صفحات */
         .page { display: none; padding: 15px; animation: fadeIn 0.3s ease; } .page.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* کارت‌ها و بخش‌ها */
         .section-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 15px; margin-top: 10px; display: flex; justify-content: space-between; color: var(--primary); }
         .card { background: var(--surface); border-radius: var(--radius); padding: 20px; margin-bottom: 15px; box-shadow: var(--shadow); border: 1px solid #E2E8F0; }
         
-        /* داشبورد */
         .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; }
-        .stat-box { background: var(--surface); padding: 15px 10px; border-radius: 16px; text-align: center; box-shadow: var(--shadow); border-bottom: 3px solid var(--teal); }
+        .stat-box { background: var(--surface); padding: 15px 10px; border-radius: 16px; text-align: center; box-shadow: var(--shadow); border-bottom: 3px solid var(--teal); cursor: pointer; }
         .stat-box.orange { border-bottom-color: var(--accent); }
         .stat-box.navy { border-bottom-color: var(--primary); }
         .stat-box h4 { font-size: 0.7rem; color: var(--text-dim); margin-bottom: 5px; }
@@ -71,7 +65,6 @@
         .alert-item { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #FEE2E2; padding: 8px 0; font-size: 0.85rem; color: var(--danger); }
         .alert-item:last-child { border: none; padding-bottom: 0; }
 
-        /* فایلینگ و مشتریان */
         .filter-bar { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 15px; scrollbar-width: none; }
         .filter-bar::-webkit-scrollbar { display: none; }
         .filter-btn { background: var(--surface); border: 1px solid #E2E8F0; color: var(--text-dim); padding: 8px 16px; border-radius: 20px; font-size: 0.8rem; font-family: inherit; white-space: nowrap; cursor: pointer; }
@@ -106,7 +99,6 @@
         .priority-med { background: #FEF3C7; color: #D97706; }
         .priority-low { background: #E0F2FE; color: #0284C7; }
 
-        /* دکمه شناور و منو */
         .fab { position: fixed; bottom: calc(var(--nav-height) + 20px); left: 20px; width: 60px; height: 60px; border-radius: 20px; background: var(--accent); color: #fff; border: none; font-size: 1.8rem; display: none; justify-content: center; align-items: center; box-shadow: 0 4px 15px rgba(249, 115, 22, 0.4); z-index: 90; }
         .fab.active { display: flex; }
         
@@ -114,7 +106,6 @@
         .nav-btn { background: none; border: none; color: var(--text-dim); display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.7rem; font-family: inherit; width: 25%; cursor: pointer; transition: color 0.3s; }
         .nav-btn i { font-size: 1.5rem; } .nav-btn.active { color: var(--primary); font-weight: bold; }
 
-        /* مودال‌ها */
         .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: flex-end; z-index: 200; }
         .modal-overlay.active { display: flex; }
         .modal-content { background: var(--surface); width: 100%; max-width: 600px; border-radius: 24px 24px 0 0; padding: 20px; max-height: 92vh; overflow-y: auto; animation: slideUp 0.3s ease; }
@@ -143,15 +134,12 @@
         
         .datepicker-plot-area { font-family: 'Segoe UI', Tahoma, sans-serif !important; }
 
-        /* استایل لیست پیام */
         .recipient-list { max-height: 200px; overflow-y: auto; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px; background: var(--bg); }
         .recipient-item { display: flex; align-items: center; gap: 10px; padding: 8px; border-bottom: 1px solid #F1F5F9; font-size: 0.85rem; }
         .recipient-item:last-child { border: none; }
         .recipient-item input { width: 18px; height: 18px; accent-color: var(--teal); }
 
         #exportContainer { position: fixed; left: -9999px; top: -9999px; z-index: -1; }
-        .export-card { width: 1080px; height: 1080px; background: var(--primary); color: white; padding: 40px; display: flex; flex-direction: column; justify-content: space-between; font-family: 'Tahoma'; }
-        .export-story { width: 1080px; height: 1920px; background: var(--primary); color: white; padding: 60px 40px; display: flex; flex-direction: column; justify-content: space-between; font-family: 'Tahoma'; }
     </style>
 </head>
 <body>
@@ -172,45 +160,33 @@
         </div>
     </header>
 
-    <!-- صفحه خانه (داشبورد) -->
     <section id="page-home" class="page active">
         <div class="stats-grid">
-            <div class="stat-box navy" onclick="switchTab('files')">
-                <h4>فایلینگ</h4><p id="homeStatFiles">0</p>
-            </div>
-            <div class="stat-box teal" onclick="switchTab('buyers')">
-                <h4>خریداران</h4><p id="homeStatBuyers">0</p>
-            </div>
-            <div class="stat-box orange" onclick="switchTab('ads')">
-                <h4>آگهی‌ها</h4><p id="homeStatAds">0</p>
-            </div>
+            <div class="stat-box navy" onclick="switchTab('files')"><h4>فایلینگ</h4><p id="homeStatFiles">0</p></div>
+            <div class="stat-box teal" onclick="switchTab('buyers')"><h4>خریداران</h4><p id="homeStatBuyers">0</p></div>
+            <div class="stat-box orange" onclick="switchTab('ads')"><h4>آگهی‌ها</h4><p id="homeStatAds">0</p></div>
         </div>
 
-        <!-- نمودارهای تحلیل عملکرد -->
         <div class="card">
             <div class="section-title" style="font-size:1rem; margin-top:0;">تحلیل عملکرد (۷ روز اخیر)</div>
             <div class="grid-2">
-                <div class="chart-container" style="height: 120px;">
-                    <canvas id="callsChart"></canvas>
-                </div>
-                <div class="chart-container" style="height: 120px;">
-                    <canvas id="visitsChart"></canvas>
-                </div>
+                <div class="chart-container" style="height: 120px;"><canvas id="callsChart"></canvas></div>
+                <div class="chart-container" style="height: 120px;"><canvas id="visitsChart"></canvas></div>
             </div>
-            <div class="chart-container" style="height: 180px; margin-top:20px;">
-                <canvas id="trendChart"></canvas>
+            <div class="chart-container" style="height: 180px; margin-top:20px;"><canvas id="trendChart"></canvas></div>
+            <!-- دکمه‌های ثبت تماس و بازدید -->
+            <div class="grid-2" style="margin-top:20px;">
+                <button class="btn-submit" style="background:var(--teal); margin-top:0;" onclick="openCallLogModal()"><i class="ph ph-phone-call"></i> ثبت تماس</button>
+                <button class="btn-submit" style="background:var(--accent); margin-top:0;" onclick="openVisitModal()"><i class="ph ph-eye"></i> ثبت بازدید</button>
             </div>
         </div>
 
-        <!-- مشتریان نیازمند پیگیری -->
         <div id="followUpAlerts"></div>
 
-        <!-- کارهای امروز -->
         <div class="section-title">برنامه تماس و کارهای امروز</div>
         <div id="homeTaskList"></div>
     </section>
 
-    <!-- صفحه فایلینگ -->
     <section id="page-files" class="page">
         <div class="section-title">فایلینگ املاک</div>
         <div class="filter-bar">
@@ -223,20 +199,17 @@
         <div id="fileList"></div>
     </section>
 
-    <!-- صفحه خریداران -->
     <section id="page-buyers" class="page">
         <div class="section-title">خریداران</div>
         <div class="search-bar"><i class="ph ph-magnifying-glass"></i><input type="text" id="searchBuyers" placeholder="جستجو..." oninput="renderBuyers()"></div>
         <div id="buyerList"></div>
     </section>
 
-    <!-- صفحه تبلیغات -->
     <section id="page-ads" class="page">
         <div class="section-title">آگهی‌ها</div>
         <div id="adList"></div>
     </section>
 
-    <!-- صفحه بایگانی -->
     <section id="page-archive" class="page">
         <div class="section-title" style="color: var(--success);"><i class="ph ph-archive-box"></i> بایگانی معاملات موفق</div>
         <div id="archiveList"></div>
@@ -253,7 +226,7 @@
 
     <!-- ================= MODALS ================= -->
     
-    <!-- ثبت تماس با جزئیات -->
+    <!-- مودال ثبت تماس (اضافه شد) -->
     <div class="modal-overlay" id="logCallModal">
         <div class="modal-content">
             <div class="modal-header"><h3>ثبت تماس جدید</h3><i class="ph ph-x" style="font-size:1.5rem" onclick="closeModal('logCallModal')"></i></div>
@@ -261,16 +234,29 @@
                 <label>مشتری / مخاطب</label>
                 <select id="callPerson">
                     <option value="">-- انتخاب کنید (اختیاری) --</option>
-                    <optgroup label="خریداران">
-                        <!-- populated via JS -->
-                    </optgroup>
-                    <optgroup label="مالکین">
-                        <!-- populated via JS -->
-                    </optgroup>
                 </select>
             </div>
             <div class="input-group"><label>توضیحات / نتیجه تماس</label><input type="text" id="callNote" placeholder="مثلاً: گفت فردا تماس بگیرم"></div>
             <button class="btn-submit" onclick="saveCallLog()">ثبت تماس</button>
+        </div>
+    </div>
+
+    <!-- مودال ثبت بازدید (اضافه شد) -->
+    <div class="modal-overlay" id="visitLogModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>ثبت بازدید جدید</h3><i class="ph ph-x" style="font-size:1.5rem" onclick="closeModal('visitLogModal')"></i></div>
+            <div class="input-group"><label>خریدار</label><select id="vBuyerId"></select></div>
+            <div class="input-group"><label>ملک</label><select id="vFileId"></select></div>
+            <button class="btn-submit" onclick="saveVisit()">ثبت بازدید</button>
+        </div>
+    </div>
+
+    <!-- مودال تاریخچه -->
+    <div class="modal-overlay" id="historyModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3 id="historyTitle">تاریخچه</h3><i class="ph ph-x" style="font-size:1.5rem" onclick="closeModal('historyModal')"></i></div>
+            <div id="historyContent"></div>
+            <button class="btn-submit" onclick="closeModal('historyModal')" style="background:#E2E8F0; color:var(--text); margin-top:15px;">بستن</button>
         </div>
     </div>
 
@@ -298,7 +284,7 @@
         </div>
     </div>
 
-    <!-- تنظیمات و مناطق -->
+    <!-- تنظیمات -->
     <div class="modal-overlay" id="settingsModal">
         <div class="modal-content">
             <div class="modal-header"><h3>تنظیمات و مناطق</h3><i class="ph ph-x" style="font-size:1.5rem" onclick="closeModal('settingsModal')"></i></div>
@@ -338,7 +324,7 @@
         </div>
     </div>
 
-    <!-- پیگیری (Task) -->
+    <!-- پیگیری -->
     <div class="modal-overlay" id="taskModal">
         <div class="modal-content">
             <div class="modal-header"><h3>پیگیری جدید</h3><i class="ph ph-x" style="font-size:1.5rem" onclick="closeModal('taskModal')"></i></div>
@@ -521,7 +507,6 @@
             } else { alert("مرورگر شما پشتیبانی نمی‌کند."); }
         }
 
-        // ================== دیتابیس ==================
         let db = JSON.parse(localStorage.getItem('amlakCRM_Pro')) || {
             tasks: [], files: [], buyers: [], ads: [], builders: [], callsLog: [], visitsLog: [],
             settings: { 
@@ -531,27 +516,21 @@
             },
             lastBannerDate: ''
         };
-        // مایگریشن ساده در صورت آپدیت
         if(!db.settings.regions) db.settings = { ...db.settings, regions: {1:100000000, 2:95000000, 3:80000000, 4:110000000, 5:130000000, 6:90000000, 7:85000000}, lightEx: 5, lightWeak: 5, layoutEx: 5, layoutWeak: 5, amenEx: 5, amenWeak: 5 };
 
         function saveDB() { localStorage.setItem('amlakCRM_Pro', JSON.stringify(db)); updateUI(); }
 
         $(document).ready(function(){ $('.persian-datepicker').persianDatepicker({ format: 'YYYY/MM/DD', initialValue: true, initialValueType: 'persian', autoClose: true, theme: 'light', observer: true }); });
 
-        // ================== ماشین حساب ==================
         function calculatePrice(area, age, renovated, light, layout, amenities, region) {
             area = parseInt(area) || 0; age = parseInt(age) || 0;
             let basePricePerMeter = db.settings.regions[region] || 100000000;
             let basePrice = (area * basePricePerMeter);
             let totalPercent = 0;
 
-            // کسری سن
             totalPercent -= (age * db.settings.agePercent);
-            
-            // بازسازی
-            if (age > 10 && renovated === 'no') totalPercent -= 5; // ثابت 5 درصد برای نیاز به بازسازی
+            if (age > 10 && renovated === 'no') totalPercent -= 5;
 
-            // کیفیت‌ها (عالی + ، ضعیف -)
             if (light === 'excellent') totalPercent += db.settings.lightEx;
             else if (light === 'weak') totalPercent -= db.settings.lightWeak;
 
@@ -561,7 +540,6 @@
             if (amenities === 'excellent') totalPercent += db.settings.amenEx;
             else if (amenities === 'weak') totalPercent -= db.settings.amenWeak;
 
-            // اعمال درصد کل
             let finalPrice = basePrice + (basePrice * (totalPercent / 100));
             return Math.max(finalPrice, 0);
         }
@@ -590,7 +568,6 @@
             badgeContainer.innerHTML = badgeHtml;
         }
 
-        // ================== تنظیمات ==================
         function openSettings() {
             document.getElementById('setAgentName').value = db.settings.agentName || ''; document.getElementById('setAgencyName').value = db.settings.agencyName || ''; document.getElementById('setAgentPhone').value = db.settings.phone || '';
             for(let i=1; i<=7; i++) document.getElementById(`priceRegion${i}`).value = db.settings.regions[i] || '';
@@ -613,7 +590,6 @@
             saveDB(); closeModal('settingsModal');
         }
 
-        // ================== رندرها و نمودارها ==================
         let callsChartInst = null, visitsChartInst = null, trendChartInst = null;
 
         function updateUI() { renderHome(); renderFiles(); renderBuyers(); renderAds(); renderArchive(); renderBuildersMini(); }
@@ -627,7 +603,6 @@
             renderCharts();
             renderFollowUpAlerts();
 
-            // Tasks
             const list = document.getElementById('homeTaskList'); 
             const activeTasks = db.tasks.filter(t => !t.done && t.date <= today).sort((a,b) => a.date.localeCompare(b.date));
             if(activeTasks.length === 0) list.innerHTML = '<div class="empty"><i class="ph ph-check-circle"></i><br>هیچ کاری برای امروز ندارید.</div>';
@@ -639,33 +614,24 @@
             const todayCalls = db.callsLog.filter(c => c.date === today).length;
             const todayVisits = db.visitsLog.filter(v => v.date === today).length;
 
-            // Doughnut Calls
             if(callsChartInst) callsChartInst.destroy();
             callsChartInst = new Chart(document.getElementById('callsChart'), {
                 type: 'doughnut',
-                data: {
-                    labels: ['تماس موفق', 'سایر'],
-                    datasets: [{ data: [todayCalls || 1, Math.max(5 - todayCalls, 0)], backgroundColor: ['#14B8A6', '#E2E8F0'], borderWidth: 0 }]
-                },
+                data: { labels: ['تماس', 'سایر'], datasets: [{ data: [todayCalls || 1, Math.max(5 - todayCalls, 0)], backgroundColor: ['#14B8A6', '#E2E8F0'], borderWidth: 0 }] },
                 options: { cutout: '75%', plugins: { legend: { display: false } } }
             });
 
-            // Doughnut Visits
             if(visitsChartInst) visitsChartInst.destroy();
             visitsChartInst = new Chart(document.getElementById('visitsChart'), {
                 type: 'doughnut',
-                data: {
-                    labels: ['بازدید موفق', 'سایر'],
-                    datasets: [{ data: [todayVisits || 1, Math.max(5 - todayVisits, 0)], backgroundColor: ['#F97316', '#E2E8F0'], borderWidth: 0 }]
-                },
+                data: { labels: ['بازدید', 'سایر'], datasets: [{ data: [todayVisits || 1, Math.max(5 - todayVisits, 0)], backgroundColor: ['#F97316', '#E2E8F0'], borderWidth: 0 }] },
                 options: { cutout: '75%', plugins: { legend: { display: false } } }
             });
 
-            // Bar/Line Trend (7 days)
             let labels = [], callsData = [], visitsData = [];
             for(let i = 6; i >= 0; i--) {
                 const date = getPastDateJalali(i);
-                labels.push(i === 0 ? 'امروز' : date.split('/')[2]); // Just the day
+                labels.push(i === 0 ? 'امروز' : date.split('/')[2]);
                 callsData.push(db.callsLog.filter(c => c.date === date).length);
                 visitsData.push(db.visitsLog.filter(v => v.date === date).length);
             }
@@ -673,42 +639,26 @@
             if(trendChartInst) trendChartInst.destroy();
             trendChartInst = new Chart(document.getElementById('trendChart'), {
                 type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: [
-                        { label: 'تماس‌ها', data: callsData, borderColor: '#0F172A', backgroundColor: '#0F172A', tension: 0.4, borderWidth: 2, pointRadius: 3 },
-                        { label: 'بازدیدها', data: visitsData, borderColor: '#F97316', backgroundColor: '#F97316', tension: 0.4, borderWidth: 2, pointRadius: 3 }
-                    ]
-                },
+                data: { labels: labels, datasets: [ { label: 'تماس‌ها', data: callsData, borderColor: '#0F172A', backgroundColor: '#0F172A', tension: 0.4, borderWidth: 2, pointRadius: 3 }, { label: 'بازدیدها', data: visitsData, borderColor: '#F97316', backgroundColor: '#F97316', tension: 0.4, borderWidth: 2, pointRadius: 3 } ] },
                 options: { plugins: { legend: { position: 'bottom', labels: { font: { family: 'Tahoma' } } } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
             });
         }
 
         function renderFollowUpAlerts() {
             const alertContainer = document.getElementById('followUpAlerts');
-            const today = new Date();
+            const todayJ = getTodayJalali();
             let alertHtml = '';
             let hasAlert = false;
 
-            // مشتریانی که پیگیری بعدی آن‌ها امروز یا قبل است
             db.buyers.forEach(b => {
-                if (b.status === 'searching' && b.nextFollowUp) {
-                    const parts = b.nextFollowUp.split('/');
-                    // Convert Jalali string to Date roughly for comparison (assuming same year for simplicity)
-                    // This is a simplified check. Ideally use a Jalali library for exact diff.
-                    const todayJ = getTodayJalali();
-                    if (b.nextFollowUp <= todayJ) {
-                        hasAlert = true;
-                        alertHtml += `<div class="alert-item"><span><i class="ph ph-user"></i> ${b.name} (${b.phone})</span><span>موعد پیگیری: ${b.nextFollowUp}</span></div>`;
-                    }
+                if (b.status === 'searching' && b.nextFollowUp && b.nextFollowUp <= todayJ) {
+                    hasAlert = true;
+                    alertHtml += `<div class="alert-item"><span><i class="ph ph-user"></i> ${b.name} (${b.phone})</span><span>موعد: ${b.nextFollowUp}</span></div>`;
                 }
             });
 
-            if (hasAlert) {
-                alertContainer.innerHTML = `<div class="alert-box"><div style="display:flex; align-items:center; gap:5px; color:var(--danger); font-weight:bold; margin-bottom:10px;"><i class="ph ph-warning-circle"></i> هشدار پیگیری مشتریان</div>${alertHtml}</div>`;
-            } else {
-                alertContainer.innerHTML = '';
-            }
+            if (hasAlert) alertContainer.innerHTML = `<div class="alert-box"><div style="display:flex; align-items:center; gap:5px; color:var(--danger); font-weight:bold; margin-bottom:10px;"><i class="ph ph-warning-circle"></i> هشدار پیگیری مشتریان</div>${alertHtml}</div>`;
+            else alertContainer.innerHTML = '';
         }
 
         let currentFileFilter = 'all';
@@ -736,7 +686,6 @@
             let filtered = db.buyers.filter(b => b.status !== 'bought' && (b.name.toLowerCase().includes(query) || b.neighborhood.toLowerCase().includes(query)));
             if(filtered.length === 0) { list.innerHTML = '<div class="empty"><i class="ph ph-users"></i><br>خریداری یافت نشد.</div>'; return; }
             
-            // Sort by priority (high first)
             const pMap = {high: 1, med: 2, low: 3};
             filtered.sort((a,b) => (pMap[a.priority || 'med']) - (pMap[b.priority || 'med']));
 
@@ -771,7 +720,6 @@
             list.innerHTML = db.builders.map(b => `<div style="display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid #E2E8F0; font-size:0.85rem;"><div><strong>${b.name}</strong> (${b.company})</div><a href="tel:${b.phone}" style="color:var(--teal); text-decoration:none;">${b.phone}</a></div>`).join('');
         }
 
-        // ================== مرکز پیام و تماس ==================
         function openMessageCenter() { toggleMenu(true); document.getElementById('msgCategory').value = 'buyer'; document.getElementById('msgText').value = ''; loadMsgRecipients(); openModal('msgCenterModal'); }
         function loadMsgRecipients() {
             const category = document.getElementById('msgCategory').value; const container = document.getElementById('msgRecipientList'); container.innerHTML = '';
@@ -802,19 +750,32 @@
             const note = document.getElementById('callNote').value;
             let personName = 'نامشخص';
             if(val) { personName = val.split('|')[2]; }
-            
             db.callsLog.push({ id: Date.now(), date: getTodayJalali(), person: personName, note: note });
             saveDB(); closeModal('logCallModal');
         }
 
-        // ================== جزئیات ==================
+        function openVisitModal() { 
+            document.getElementById('vBuyerId').innerHTML = '<option value="">-- خریدار --</option>' + db.buyers.map(b => `<option value="${b.id}">${b.name}</option>`).join(''); 
+            document.getElementById('vFileId').innerHTML = '<option value="">-- ملک --</option>' + db.files.map(f => `<option value="${f.id}">${f.address} (${f.area} متر)</option>`).join(''); 
+            openModal('visitLogModal'); 
+        }
+        
+        function saveVisit() { 
+            const buyerId = document.getElementById('vBuyerId').value; 
+            const fileId = document.getElementById('vFileId').value; 
+            if(!buyerId || !fileId) return alert('لطفاً هم خریدار و هم ملک را انتخاب کنید'); 
+            const buyer = db.buyers.find(b => b.id == buyerId); 
+            const file = db.files.find(f => f.id == fileId); 
+            db.visitsLog.push({ id: Date.now(), date: getTodayJalali(), buyerName: buyer ? buyer.name : 'نامشخص', fileAddress: file ? file.address : 'نامشخص' }); 
+            saveDB(); closeModal('visitLogModal'); 
+        }
+
         function openFileDetail(id) {
             const f = db.files.find(x => x.id === id); if(!f) return;
             let features = []; if(f.parking) features.push('پارکینگ'); if(f.storage) features.push('انباری'); if(f.elevator) features.push('آسانسور'); if(f.balcony) features.push('بالکن');
             
             const suggested = calculatePrice(f.area, f.age, f.renovated, f.light, f.layout, f.amenities, f.region);
             
-            // Matching Buyers
             let matchingBuyers = db.buyers.filter(b => b.status === 'searching' && f.price >= b.minBudget && f.price <= b.maxBudget);
             let matchBuyersHtml = matchingBuyers.length > 0 ? matchingBuyers.map(b => `<div style="background:#F0FDFA; border:1px solid #CCFBF1; padding:8px; border-radius:6px; margin-bottom:5px; font-size:0.8rem; cursor:pointer;" onclick="closeModal('fileDetailModal'); openBuyerDetail(${b.id})">👤 ${b.name} | بودجه: ${numToWords(b.maxBudget)}</div>`).join('') : '<div style="color:var(--text-dim); font-size:0.8rem;">خریدار هم‌بودجه‌ای یافت نشد.</div>';
 
@@ -875,30 +836,85 @@
             window.location.href = `sms:${b.phone}?body=${encodeURIComponent(text)}`;
         }
 
-        // ================== تولید عکس بازاریابی ==================
+        // ================== تولید عکس بازاریابی (کاملاً بازطراحی شده) ==================
         function generateMarketingImage(id, type) {
             const f = db.files.find(x => x.id === id); if(!f) return;
             const container = document.getElementById('exportContainer'); const isStory = type === 'story';
-            let features = []; if(f.parking) features.push('پارکینگ'); if(f.storage) features.push('انباری'); if(f.elevator) features.push('آسانسور'); if(f.balcony) features.push('بالکن');
             
             let regionNames = {1:'بهار شمالی', 2:'بهار جنوبی', 3:'سازمان جنوب', 4:'سازمان مرکز', 5:'سازمان شمال', 6:'شمال فردوس شرق', 7:'جنوب فردوس شرق'};
             let regionName = regionNames[f.region] || 'نامشخص';
 
-            container.innerHTML = `
-                <div class="${isStory ? 'export-story' : 'export-card'}" style="background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); border: 15px solid #F97316; border-radius: 30px; position: relative; overflow: hidden;">
-                    
-                    ${f.photos ? `<div style="position:absolute; inset:0; background: url('${f.photos}') center/cover; opacity: 0.3; z-index:0;"></div>` : ''}
+            // آماده‌سازی تگ‌های ویژگی‌ها
+            let tagsHtml = '';
+            if(f.light === 'excellent') tagsHtml += `<div style="background:linear-gradient(90deg, #EAB308, #F59E0B); color:#000; padding:8px 20px; border-radius:30px; font-weight:bold; font-size:24px; display:inline-flex; align-items:center; gap:8px; margin:5px; box-shadow:0 4px 10px rgba(0,0,0,0.3);"><i class="ph-fill ph-sun"></i> غرق نور</div>`;
+            if(f.layout === 'excellent') tagsHtml += `<div style="background:linear-gradient(90deg, #EAB308, #F59E0B); color:#000; padding:8px 20px; border-radius:30px; font-weight:bold; font-size:24px; display:inline-flex; align-items:center; gap:8px; margin:5px; box-shadow:0 4px 10px rgba(0,0,0,0.3);"><i class="ph-fill ph-check-circle"></i> خوش نقشه</div>`;
+            if(f.renovated === 'yes' && f.age <= 2) tagsHtml += `<div style="background:linear-gradient(90deg, #EAB308, #F59E0B); color:#000; padding:8px 20px; border-radius:30px; font-weight:bold; font-size:24px; display:inline-flex; align-items:center; gap:8px; margin:5px; box-shadow:0 4px 10px rgba(0,0,0,0.3);"><i class="ph-fill ph-star"></i> کلید نخورده</div>`;
+            if(f.amenities === 'excellent') tagsHtml += `<div style="background:linear-gradient(90deg, #EAB308, #F59E0B); color:#000; padding:8px 20px; border-radius:30px; font-weight:bold; font-size:24px; display:inline-flex; align-items:center; gap:8px; margin:5px; box-shadow:0 4px 10px rgba(0,0,0,0.3);"><i class="ph-fill ph-buildings"></i> مشاعات عالی</div>`;
 
-                    <div style="position:relative; z-index:1; text-align: center;">
-                        <div style="font-size: 30px; color: #14B8A6; font-weight: 900; margin-bottom: 10px;">${db.settings.agencyName || 'املاک'}</div>
-                        <div style="font-size: 60px; font-weight: 900; color: #fff; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); margin-bottom: 10px;">${regionName}</div>
-                        <div style="font-size: 30px; color: #F97316; font-weight: bold; margin-bottom: 20px;">${f.area} متر | ${f.beds} خواب</div>
+            // آماده‌سازی آیکون‌های امکانات
+            let amenitiesHtml = '';
+            if(f.parking) amenitiesHtml += `<div style="display:flex; flex-direction:column; align-items:center; color:#F59E0B;"><i class="ph-fill ph-car" style="font-size:40px;"></i><span style="font-size:18px; color:#fff; margin-top:5px;">پارکینگ</span></div>`;
+            if(f.storage) amenitiesHtml += `<div style="display:flex; flex-direction:column; align-items:center; color:#F59E0B;"><i class="ph-fill ph-archive-box" style="font-size:40px;"></i><span style="font-size:18px; color:#fff; margin-top:5px;">انباری</span></div>`;
+            if(f.elevator) amenitiesHtml += `<div style="display:flex; flex-direction:column; align-items:center; color:#F59E0B;"><i class="ph-fill ph-arrows-down-up" style="font-size:40px;"></i><span style="font-size:18px; color:#fff; margin-top:5px;">آسانسور</span></div>`;
+            if(f.balcony) amenitiesHtml += `<div style="display:flex; flex-direction:column; align-items:center; color:#F59E0B;"><i class="ph-fill ph-door-open" style="font-size:40px;"></i><span style="font-size:18px; color:#fff; margin-top:5px;">بالکن</span></div>`;
+
+            const width = isStory ? 1080 : 1080;
+            const height = isStory ? 1920 : 1080;
+
+            container.innerHTML = `
+                <div style="width:${width}px; height:${height}px; position:relative; overflow:hidden; font-family:'Tahoma'; background:#0F172A; display:flex; flex-direction:column; justify-content:space-between;">
+                    
+                    <!-- پس زمینه عکس ملک -->
+                    ${f.photos ? `<div style="position:absolute; inset:0; background:url('${f.photos}') center/cover; opacity:0.6; z-index:0;"></div>` : `<div style="position:absolute; inset:0; background:url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80') center/cover; opacity:0.5; z-index:0;"></div>`}
+                    
+                    <!-- لایه گرادیانت فیروزه‌ای/تیره -->
+                    <div style="position:absolute; inset:0; background:linear-gradient(to top, #0F172A 0%, rgba(15,23,42,0.7) 50%, rgba(20,184,166,0.6) 100%); z-index:1;"></div>
+
+                    <!-- هدر (لوگو و اسم آژانس) -->
+                    <div style="position:relative; z-index:2; padding:40px; display:flex; justify-content:space-between; align-items:center;">
+                        <div style="background:#14B8A6; color:#fff; padding:15px 30px; border-radius:40px; font-size:30px; font-weight:bold; box-shadow:0 5px 15px rgba(0,0,0,0.3);">
+                            ${db.settings.agencyName || 'املاک'}
+                        </div>
                     </div>
 
-                    <div style="position:relative; z-index:1; background: rgba(15,23,42,0.8); border: 2px solid #14B8A6; padding: 30px; border-radius: 20px; text-align: center; backdrop-filter: blur(5px);">
-                        <div style="font-size: 45px; font-weight: 900; color: #F97316; margin-bottom: 15px;">${numToWords(f.price)}</div>
-                        <div style="font-size: 25px; color: #fff; margin-bottom: 20px;">${features.join(' | ')}</div>
-                        <div style="font-size: 30px; font-weight: bold; color: #fff; border-top: 1px solid #14B8A6; padding-top: 15px;">${db.settings.agentName || 'مشاور'} | ${db.settings.phone || f.ownerPhone}</div>
+                    <!-- محتوای وسط (منطقه و ویژگی‌ها) -->
+                    <div style="position:relative; z-index:2; padding:0 40px; text-align:right; margin-top:-100px;">
+                        <div style="font-size:90px; font-weight:900; color:#fff; text-shadow:4px 4px 0px #0F172A; line-height:1.1;">
+                            ${regionName}
+                        </div>
+                        <div style="font-size:40px; font-weight:bold; color:#F59E0B; margin-top:10px; text-shadow:2px 2px 4px #0F172A;">
+                            ${f.area} متر | ${f.beds} خواب
+                        </div>
+                        
+                        <div style="margin-top:30px; display:flex; flex-wrap:wrap; gap:10px;">
+                            ${tagsHtml}
+                        </div>
+                    </div>
+
+                    <!-- پایین (قیمت، امکانات، مشاور) -->
+                    <div style="position:relative; z-index:2; background:linear-gradient(to top, rgba(15,23,42,0.95), rgba(15,23,42,0.8)); padding:40px; border-top:5px solid #F59E0B; border-radius:40px 40px 0 0;">
+                        
+                        <!-- قیمت -->
+                        <div style="text-align:center; margin-bottom:30px;">
+                            <div style="font-size:60px; font-weight:900; color:#F59E0B; text-shadow:0 0 20px rgba(245,158,11,0.5);">
+                                ${numToWords(f.price)}
+                            </div>
+                        </div>
+
+                        <!-- امکانات -->
+                        <div style="display:flex; justify-content:space-around; align-items:center; border-top:1px solid rgba(255,255,255,0.1); border-bottom:1px solid rgba(255,255,255,0.1); padding:30px 0; margin-bottom:30px;">
+                            ${amenitiesHtml ? amenitiesHtml : '<div style="color:#fff; font-size:20px;">امکانات خاصی ثبت نشده</div>'}
+                        </div>
+
+                        <!-- مشاور -->
+                        <div style="text-align:center;">
+                            <div style="font-size:35px; font-weight:bold; color:#14B8A6;">
+                                ${db.settings.agentName || 'مشاور املاک'}
+                            </div>
+                            <div style="font-size:25px; color:#94A3B8; margin-top:5px;">
+                                ${db.settings.phone ? `تماس: ${db.settings.phone}` : ''}
+                            </div>
+                        </div>
                     </div>
                 </div>
             `;
@@ -1003,15 +1019,11 @@
             let features = []; if(f.parking) features.push('پارکینگ'); if(f.storage) features.push('انباری'); if(f.elevator) features.push('آسانسور'); if(f.balcony) features.push('بالکن');
             let isFull = f.parking && f.storage && f.elevator && f.balcony;
             let text = `${f.area} متر ${f.beds} خواب\n`; if(isFull) text += `فول امکانات\n`; if(features.length > 0) text += `(${features.join(' ')})\n`; if(f.description) text += `${f.description}\n`; text += `\n💰 ${numToWords(f.price)}\n\n`;
-            text += `${db.settings.agentName || 'مشاور املاک'} | ${db.settings.agencyName || 'املاک'}\n\nبرای کسب اطلاعات بیشتر و موارد مشابه تماس بگیرید\n${db.settings.phone || f.ownerPhone}`;
+            text += `${db.settings.agentName || 'مشاور املاک'} | ${db.settings.agencyName || 'املاک'}\n\nبرای کسب اطلاعات بیشتر و موارد مشابه تماس بگیرید`;
             navigator.clipboard.writeText(text).then(() => { alert('✅ متن آگهی کپی شد!'); });
         }
 
-        function openVisitModal() { document.getElementById('vBuyerId').innerHTML = '<option value="">-- خریدار --</option>' + db.buyers.map(b => `<option value="${b.id}">${b.name}</option>`).join(''); document.getElementById('vFileId').innerHTML = '<option value="">-- ملک --</option>' + db.files.map(f => `<option value="${f.id}">${f.address} (${f.area} متر)</option>`).join(''); openModal('visitLogModal'); }
-        function saveVisit() { const buyerId = document.getElementById('vBuyerId').value; const fileId = document.getElementById('vFileId').value; if(!buyerId || !fileId) return alert('لطفاً هم خریدار و هم ملک را انتخاب کنید'); const buyer = db.buyers.find(b => b.id == buyerId); const file = db.files.find(f => f.id == fileId); db.visitsLog.push({ id: Date.now(), date: getTodayJalali(), buyerName: buyer ? buyer.name : 'نامشخص', fileAddress: file ? file.address : 'نامشخص' }); saveDB(); closeModal('visitLogModal'); }
-        
         function openHistoryModal(type) {
-            // ... (same as before, but with edit/delete ability if needed) ...
             document.getElementById('historyTitle').innerText = type === 'call' ? 'تاریخچه تماس‌ها' : 'تاریخچه بازدیدها'; 
             const content = document.getElementById('historyContent'); 
             let logs = type === 'call' ? db.callsLog : db.visitsLog; logs = [...logs].reverse(); 
