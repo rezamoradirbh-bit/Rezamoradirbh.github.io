@@ -3,215 +3,581 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Navid CRM</title>
-    <!-- لینک به فایل تنظیمات اپ (PWA) -->
+    <title>Navid Pro CRM</title>
     <link rel="manifest" href="manifest.json">
-    <!-- رنگ نوار بالای گوشی -->
-    <meta name="theme-color" content="#00E5FF">
+    <meta name="theme-color" content="#121212">
     
+    <!-- لود کردن آیکون‌های حرفه‌ای -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
     <style>
         :root {
-            --bg-color: #121212;
-            --card-bg: #1E1E1E;
-            --primary-color: #00E5FF;
-            --text-main: #FFFFFF;
-            --text-muted: #A0A0A0;
-            --danger: #FF5252;
-            --success: #4CAF50;
-            --warning: #FFB300;
+            --bg: #0A0A0A;
+            --surface: #1A1A1A;
+            --surface-hover: #252525;
+            --primary: #00E5FF;
+            --text: #FFFFFF;
+            --text-dim: #888888;
+            --danger: #FF4D4D;
+            --success: #00C853;
+            --warning: #FFAB00;
+            --radius: 16px;
+            --nav-height: 70px;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tahoma', sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { background-color: var(--bg-color); color: var(--text-main); padding-bottom: 80px; min-height: 100vh; }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
         
-        /* استایل‌ها (همان استایل‌های قبلی) */
-        header { display: flex; justify-content: space-between; align-items: center; padding: 20px; background: linear-gradient(180deg, #1A1A1A 0%, #121212 100%); position: sticky; top: 0; z-index: 100; }
-        .logo { font-size: 1.2rem; font-weight: bold; color: var(--primary-color); display: flex; align-items: center; gap: 8px; }
-        .user-avatar { width: 40px; height: 40px; background-color: var(--card-bg); border: 2px solid var(--primary-color); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; color: var(--primary-color); }
-        main { padding: 15px; }
-        .section-title { font-size: 1rem; color: var(--text-muted); margin-bottom: 10px; margin-top: 20px; display: flex; justify-content: space-between; }
-        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .stat-card { background-color: var(--card-bg); padding: 15px; border-radius: 15px; border-right: 4px solid var(--primary-color); }
-        .stat-card.danger { border-right-color: var(--danger); } .stat-card.success { border-right-color: var(--success); } .stat-card.warning { border-right-color: var(--warning); }
-        .stat-card h3 { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px; }
-        .stat-card p { font-size: 1.3rem; font-weight: bold; color: var(--primary-color); }
-        .stat-card.danger p { color: var(--danger); } .stat-card.success p { color: var(--success); } .stat-card.warning p { color: var(--warning); }
+        body { 
+            background-color: var(--bg); 
+            color: var(--text); 
+            padding-bottom: calc(var(--nav-height) + 20px); 
+            overflow-x: hidden;
+        }
+
+        /* ====== Header ====== */
+        header {
+            position: sticky; top: 0; z-index: 90;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 20px;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .logo { font-size: 1.2rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+        .logo i { font-size: 1.5rem; }
+
+        /* ====== Pages Container ====== */
+        .page { display: none; padding: 20px; animation: fadeIn 0.3s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ====== Dashboard ====== */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        .stat-card {
+            background: var(--surface); padding: 15px; border-radius: var(--radius);
+            position: relative; overflow: hidden;
+        }
+        .stat-card::before {
+            content: ''; position: absolute; top: 0; right: 0; width: 4px; height: 100%;
+            background: var(--primary);
+        }
+        .stat-card.danger::before { background: var(--danger); }
+        .stat-card.success::before { background: var(--success); }
+        .stat-card h4 { font-size: 0.8rem; color: var(--text-dim); margin-bottom: 8px; font-weight: 500; }
+        .stat-card p { font-size: 1.4rem; font-weight: 800; }
+
+        .ai-box {
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.1), rgba(0,0,0,0));
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            padding: 20px; border-radius: var(--radius); margin-bottom: 25px;
+            display: flex; gap: 15px; align-items: flex-start;
+        }
+        .ai-box i { color: var(--primary); font-size: 2rem; }
+        .ai-box p { font-size: 0.85rem; line-height: 1.6; color: #ccc; }
+
+        /* ====== Lists (Tasks & Customers) ====== */
+        .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .list-header h2 { font-size: 1.1rem; font-weight: 700; }
         
-        .ai-assistant { background: linear-gradient(135deg, #003B46 0%, #121212 100%); border: 1px solid #005F73; padding: 15px; border-radius: 15px; margin-top: 20px; }
-        .ai-assistant h3 { color: var(--primary-color); font-size: 0.9rem; margin-bottom: 8px; }
-        .ai-assistant p { font-size: 0.8rem; line-height: 1.6; color: #E0E0E0; }
+        .search-bar {
+            width: 100%; background: var(--surface); border: 1px solid rgba(255,255,255,0.05);
+            padding: 12px 15px; border-radius: 12px; color: #fff; margin-bottom: 15px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .search-bar input { background: none; border: none; color: #fff; width: 100%; outline: none; font-family: inherit; }
+        .search-bar i { color: var(--text-dim); }
+
+        .item-card {
+            background: var(--surface); padding: 15px; border-radius: var(--radius);
+            margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+            border-right: 4px solid transparent; transition: all 0.2s;
+        }
+        .item-card:active { transform: scale(0.98); background: var(--surface-hover); }
+        .item-card.high { border-right-color: var(--danger); }
+        .item-card.med { border-right-color: var(--warning); }
+        .item-card.low { border-right-color: var(--success); }
+        .item-card.done { opacity: 0.4; }
+        .item-card.done .item-title { text-decoration: line-through; }
+
+        .item-info { flex: 1; cursor: pointer; }
+        .item-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; }
+        .item-sub { font-size: 0.75rem; color: var(--text-dim); display: flex; gap: 10px; }
         
-        .task-list { display: flex; flex-direction: column; gap: 10px; }
-        .task-item { background-color: var(--card-bg); padding: 12px 15px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; border-right: 3px solid transparent; transition: all 0.3s; }
-        .task-item.priority-high { border-right-color: var(--danger); } .task-item.priority-med { border-right-color: var(--warning); } .task-item.priority-low { border-right-color: var(--success); }
-        .task-item.done { opacity: 0.5; } .task-item.done .task-info h4 { text-decoration: line-through; }
-        .task-info h4 { font-size: 0.9rem; margin-bottom: 4px; }
-        .task-info span { font-size: 0.75rem; color: var(--text-muted); }
-        .task-status { font-size: 0.7rem; padding: 4px 10px; border-radius: 20px; background-color: rgba(0, 229, 255, 0.15); color: var(--primary-color); }
-        .task-status.done { background-color: rgba(76, 175, 80, 0.15); color: var(--success); }
-        .task-status.overdue { background-color: rgba(255, 82, 82, 0.15); color: var(--danger); }
-        .icon-btn { background: transparent; border: none; color: var(--text-muted); font-size: 1.1rem; padding: 5px; cursor: pointer; }
-        
-        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(30, 30, 30, 0.95); border-top: 1px solid #2A2A2A; display: flex; justify-content: space-around; padding: 10px 0; z-index: 100; }
-        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-muted); font-size: 0.7rem; background: none; border: none; }
-        .nav-item.active { color: var(--primary-color); }
-        
-        .fab { position: fixed; bottom: 90px; left: 20px; width: 56px; height: 56px; border-radius: 50%; background: var(--primary-color); color: #000; border: none; font-size: 1.8rem; box-shadow: 0 4px 15px rgba(0, 229, 255, 0.4); display: flex; align-items: center; justify-content: center; z-index: 99; }
-        
-        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; justify-content: center; align-items: flex-end; z-index: 200; }
+        .actions { display: flex; gap: 5px; align-items: center; }
+        .btn-icon { background: rgba(255,255,255,0.05); border: none; color: var(--text-dim); width: 35px; height: 35px; border-radius: 10px; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+        .btn-icon:active { background: rgba(255,255,255,0.1); color: #fff; }
+        .btn-icon.del:active { color: var(--danger); background: rgba(255,77,77,0.1); }
+
+        /* ====== Floating Action Button ====== */
+        .fab {
+            position: fixed; bottom: calc(var(--nav-height) + 20px); left: 20px;
+            width: 60px; height: 60px; border-radius: 20px;
+            background: var(--primary); color: #000; border: none;
+            font-size: 1.8rem; display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 10px 20px rgba(0, 229, 255, 0.3); z-index: 90;
+            transition: transform 0.2s;
+        }
+        .fab:active { transform: scale(0.9); }
+
+        /* ====== Bottom Navigation ====== */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-height);
+            background: rgba(26, 26, 26, 0.95); backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255,255,255,0.05);
+            display: flex; justify-content: space-around; align-items: center; z-index: 100;
+        }
+        .nav-btn {
+            background: none; border: none; color: var(--text-dim);
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            font-size: 0.7rem; font-family: inherit; width: 60px; cursor: pointer;
+            transition: color 0.3s;
+        }
+        .nav-btn i { font-size: 1.5rem; }
+        .nav-btn.active { color: var(--primary); }
+
+        /* ====== Modal ====== */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px);
+            display: none; justify-content: center; align-items: flex-end; z-index: 200;
+        }
         .modal-overlay.active { display: flex; }
-        .modal { background: var(--card-bg); width: 100%; border-radius: 20px 20px 0 0; padding: 20px; }
-        .modal input, .modal select { width: 100%; padding: 12px; background: #121212; border: 1px solid #2A2A2A; border-radius: 10px; color: #fff; margin-top: 5px; font-family: inherit; }
-        .modal label { font-size: 0.8rem; color: var(--text-muted); display: block; margin-top: 15px; }
-        .btn { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: bold; font-family: inherit; }
-        .btn-primary { background: var(--primary-color); color: #000; }
-        .btn-secondary { background: #2A2A2A; color: #fff; }
-        .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
+        .modal-content {
+            background: var(--surface); width: 100%; max-width: 500px;
+            border-radius: 24px 24px 0 0; padding: 25px;
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-header h3 { font-size: 1.1rem; color: var(--primary); }
+        
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 0.8rem; color: var(--text-dim); margin-bottom: 8px; }
+        .input-group input, .input-group select {
+            width: 100%; background: var(--bg); border: 1px solid rgba(255,255,255,0.1);
+            padding: 14px; border-radius: 12px; color: #fff; font-family: inherit; font-size: 0.9rem;
+        }
+        .input-group input:focus, .input-group select:focus { border-color: var(--primary); outline: none; }
+        
+        .btn-submit {
+            width: 100%; padding: 15px; border-radius: 12px; border: none;
+            background: var(--primary); color: #000; font-weight: bold; font-size: 1rem;
+            font-family: inherit; margin-top: 10px;
+        }
+
+        /* ====== Empty State ====== */
+        .empty { text-align: center; padding: 40px 20px; color: var(--text-dim); }
+        .empty i { font-size: 3rem; margin-bottom: 15px; opacity: 0.5; }
     </style>
 </head>
 <body>
 
-<header>
-    <div class="logo"><span>◆</span><span>Navid CRM</span></div>
-    <div class="user-avatar">ن</div>
-</header>
+    <!-- هدر -->
+    <header>
+        <div class="logo"><i class="ph ph-hexagon-fill"></i> Navid Pro</div>
+        <div class="btn-icon"><i class="ph ph-user"></i></div>
+    </header>
 
-<main>
-    <div class="section-title">خلاصه وضعیت</div>
-    <div class="stats-grid">
-        <div class="stat-card"><h3>کل پیگیری‌ها</h3><p id="statTotal">0</p></div>
-        <div class="stat-card success"><h3>تکمیل‌شده</h3><p id="statDone">0</p></div>
-        <div class="stat-card warning"><h3>در انتظار</h3><p id="statPending">0</p></div>
-        <div class="stat-card danger"><h3>عقب‌افتاده</h3><p id="statOverdue">0</p></div>
-    </div>
+    <!-- ================= صفحات ================= -->
 
-    <div class="ai-assistant">
-        <h3>🤖 دستیار هوشمند</h3>
-        <p id="aiText">در حال تحلیل...</p>
-    </div>
+    <!-- صفحه 1: داشبورد -->
+    <section id="page-dashboard" class="page active">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h4>کل پیگیری‌ها</h4>
+                <p id="dashTotal">0</p>
+            </div>
+            <div class="stat-card success">
+                <h4>تکمیل شده</h4>
+                <p id="dashDone">0</p>
+            </div>
+            <div class="stat-card danger">
+                <h4>عقب‌افتاده</h4>
+                <p id="dashOverdue">0</p>
+            </div>
+            <div class="stat-card">
+                <h4>مشتریان</h4>
+                <p id="dashCustomers">0</p>
+            </div>
+        </div>
 
-    <div class="section-title">پیگیری‌ها</div>
-    <div class="task-list" id="taskList"></div>
-</main>
+        <div class="ai-box">
+            <i class="ph ph-robot"></i>
+            <p id="aiText">در حال تحلیل داده‌ها...</p>
+        </div>
 
-<button class="fab" onclick="openModal()">+</button>
+        <div class="list-header">
+            <h2>پیگیری‌های امروز</h2>
+        </div>
+        <div id="dashTaskList"></div>
+    </section>
 
-<nav class="bottom-nav">
-    <button class="nav-item active"><span>🏠</span><span>خانه</span></button>
-    <button class="nav-item"><span>📋</span><span>پیگیری</span></button>
-    <button class="nav-item"><span>👥</span><span>مشتری</span></button>
-    <button class="nav-item"><span>⚙️</span><span>تنظیمات</span></button>
-</nav>
+    <!-- صفحه 2: پیگیری‌ها -->
+    <section id="page-tasks" class="page">
+        <div class="list-header">
+            <h2>همه پیگیری‌ها</h2>
+            <span id="tasksCount" style="color: var(--primary); font-size: 0.8rem; background: rgba(0,229,255,0.1); padding: 4px 10px; border-radius: 10px;">0</span>
+        </div>
+        <div class="search-bar">
+            <i class="ph ph-magnifying-glass"></i>
+            <input type="text" id="searchTasks" placeholder="جستجوی پیگیری..." oninput="renderTasks()">
+        </div>
+        <div id="fullTaskList"></div>
+    </section>
 
-<div class="modal-overlay" id="modalOverlay">
-    <div class="modal">
-        <h2>افزودن پیگیری</h2>
-        <label>عنوان</label>
-        <input type="text" id="inputTitle" placeholder="مثلاً: تماس با آقای احمدی">
-        <label>تاریخ</label>
-        <input type="date" id="inputDate">
-        <label>اولویت</label>
-        <select id="inputPriority">
-            <option value="low">کم</option>
-            <option value="med" selected>متوسط</option>
-            <option value="high">بالا</option>
-        </select>
-        <div class="modal-buttons">
-            <button class="btn btn-secondary" onclick="closeModal()">انصراف</button>
-            <button class="btn btn-primary" onclick="addTask()">ذخیره</button>
+    <!-- صفحه 3: مشتریان -->
+    <section id="page-customers" class="page">
+        <div class="list-header">
+            <h2>لیست مشتریان</h2>
+        </div>
+        <div class="search-bar">
+            <i class="ph ph-magnifying-glass"></i>
+            <input type="text" id="searchCustomers" placeholder="جستجوی نام یا شرکت..." oninput="renderCustomers()">
+        </div>
+        <div id="customerList"></div>
+    </section>
+
+    <!-- صفحه 4: تنظیمات -->
+    <section id="page-settings" class="page">
+        <div class="list-header"><h2>تنظیمات</h2></div>
+        <div class="item-card" onclick="clearData()">
+            <div class="item-info">
+                <div class="item-title" style="color: var(--danger);">پاک کردن کل داده‌ها</div>
+                <div class="item-sub">بازگشت به حالت اولیه (غیرقابل بازگشت)</div>
+            </div>
+            <i class="ph ph-trash" style="color: var(--danger); font-size: 1.2rem;"></i>
+        </div>
+        <div class="item-card">
+            <div class="item-info">
+                <div class="item-title">نسخه برنامه</div>
+                <div class="item-sub">Navid CRM Pro v2.0</div>
+            </div>
+            <i class="ph ph-info" style="color: var(--text-dim); font-size: 1.2rem;"></i>
+        </div>
+    </section>
+
+    <!-- دکمه شناور (افزودن) -->
+    <button class="fab" id="fabBtn" onclick="openModal()"><i class="ph ph-plus"></i></button>
+
+    <!-- منوی پایین -->
+    <nav class="bottom-nav">
+        <button class="nav-btn active" onclick="switchTab('dashboard', this)">
+            <i class="ph ph-house"></i><span>داشبورد</span>
+        </button>
+        <button class="nav-btn" onclick="switchTab('tasks', this)">
+            <i class="ph ph-check-square-offset"></i><span>پیگیری‌ها</span>
+        </button>
+        <button class="nav-btn" onclick="switchTab('customers', this)">
+            <i class="ph ph-users"></i><span>مشتریان</span>
+        </button>
+        <button class="nav-btn" onclick="switchTab('settings', this)">
+            <i class="ph ph-gear"></i><span>تنظیمات</span>
+        </button>
+    </nav>
+
+    <!-- ================= مودال‌ها ================= -->
+
+    <!-- مودال افزودن پیگیری -->
+    <div class="modal-overlay" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>پیگیری جدید</h3>
+                <i class="ph ph-x" style="font-size: 1.5rem;" onclick="closeModal('taskModal')"></i>
+            </div>
+            <div class="input-group">
+                <label>عنوان پیگیری</label>
+                <input type="text" id="taskTitle" placeholder="مثلاً: تماس برای تمدید قرارداد">
+            </div>
+            <div class="input-group">
+                <label>مشتری (اختیاری)</label>
+                <select id="taskCustomer"></select>
+            </div>
+            <div class="input-group">
+                <label>تاریخ سررسید</label>
+                <input type="date" id="taskDate">
+            </div>
+            <div class="input-group">
+                <label>اولویت</label>
+                <select id="taskPriority">
+                    <option value="low">کم (عادی)</option>
+                    <option value="med" selected>متوسط (مهم)</option>
+                    <option value="high">بالا (فوری)</option>
+                </select>
+            </div>
+            <button class="btn-submit" onclick="saveTask()">ذخیره پیگیری</button>
         </div>
     </div>
-</div>
 
-<script>
-    // ثبت سرویس ورکر برای قابلیت آفلاین
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js').then(() => console.log('Service Worker Registered'));
-    }
+    <!-- مودال افزودن مشتری -->
+    <div class="modal-overlay" id="customerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>مشتری جدید</h3>
+                <i class="ph ph-x" style="font-size: 1.5rem;" onclick="closeModal('customerModal')"></i>
+            </div>
+            <div class="input-group">
+                <label>نام و نام خانوادگی</label>
+                <input type="text" id="custName" placeholder="مثلاً: علی احمدی">
+            </div>
+            <div class="input-group">
+                <label>شماره تماس</label>
+                <input type="tel" id="custPhone" placeholder="0912...">
+            </div>
+            <div class="input-group">
+                <label>نام شرکت</label>
+                <input type="text" id="custCompany" placeholder="شرکت پارس">
+            </div>
+            <button class="btn-submit" onclick="saveCustomer()">ثبت مشتری</button>
+        </div>
+    </div>
 
-    // منطق برنامه (مشابه قبل)
-    const STORAGE_KEY = 'navid_crm_tasks';
-    let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    <script>
+        // ================== مدیریت داده‌ها ==================
+        let db = JSON.parse(localStorage.getItem('navidProDB')) || {
+            customers: [
+                { id: 1, name: "رضا مرادی", phone: "09121234567", company: "پارس سیستم" }
+            ],
+            tasks: [
+                { id: 1, title: "پیگیری پیش‌فاکتور", custId: 1, date: new Date().toISOString().split('T')[0], priority: "high", done: false }
+            ]
+        };
 
-    function saveAndRender() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-        render();
-    }
-
-    function render() {
-        const list = document.getElementById('taskList');
-        list.innerHTML = '';
-        const today = new Date().toISOString().split('T')[0];
-        
-        let doneCount = 0, pendingCount = 0, overdueCount = 0;
-
-        if(tasks.length === 0) {
-            list.innerHTML = '<p style="text-align:center; color:#888; margin-top:20px;">هیچ پیگیری‌ای ثبت نشده است.</p>';
+        function saveDB() {
+            localStorage.setItem('navidProDB', JSON.stringify(db));
+            updateUI();
         }
 
-        tasks.forEach(task => {
-            if(task.done) doneCount++; else pendingCount++;
-            if(!task.done && task.date && task.date < today) overdueCount++;
+        // ================== ناوبری ==================
+        let currentTab = 'dashboard';
 
-            const div = document.createElement('div');
-            div.className = `task-item priority-${task.priority} ${task.done ? 'done' : ''}`;
+        function switchTab(tabName, btn) {
+            // مخفی کردن همه صفحات
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
             
-            let statusClass = task.done ? 'done' : (!task.done && task.date < today ? 'overdue' : '');
-            let statusText = task.done ? '✓ تکمیل' : (task.date < today ? '⚠ عقب‌افتاده' : 'در انتظار');
+            // نمایش صفحه انتخاب شده
+            document.getElementById(`page-${tabName}`).classList.add('active');
+            btn.classList.add('active');
+            currentTab = tabName;
 
-            div.innerHTML = `
-                <div onclick="toggleTask(${task.id})" style="flex:1; cursor:pointer;">
-                    <h4>${task.title}</h4>
-                    <span>${task.date || 'بدون تاریخ'}</span>
+            // تنظیم دکمه شناور
+            const fab = document.getElementById('fabBtn');
+            if (tabName === 'customers') {
+                fab.setAttribute('onclick', 'openCustomerModal()');
+                fab.innerHTML = '<i class="ph ph-user-plus"></i>';
+            } else if (tabName === 'settings' || tabName === 'dashboard') {
+                fab.style.display = 'none';
+            } else {
+                fab.style.display = 'flex';
+                fab.setAttribute('onclick', 'openModal()');
+                fab.innerHTML = '<i class="ph ph-plus"></i>';
+            }
+        }
+
+        // ================== رندر کردن اطلاعات ==================
+        function updateUI() {
+            renderDashboard();
+            renderTasks();
+            renderCustomers();
+            updateCustomerSelect();
+        }
+
+        function renderDashboard() {
+            const today = new Date().toISOString().split('T')[0];
+            const total = db.tasks.length;
+            const done = db.tasks.filter(t => t.done).length;
+            const overdue = db.tasks.filter(t => !t.done && t.date && t.date < today).length;
+            
+            document.getElementById('dashTotal').innerText = total;
+            document.getElementById('dashDone').innerText = done;
+            document.getElementById('dashOverdue').innerText = overdue;
+            document.getElementById('dashCustomers').innerText = db.customers.length;
+
+            // هوش مصنوعی
+            let aiMsg = "همه چیز مرتب است. کارهای امروز را بررسی کنید.";
+            if (overdue > 0) aiMsg = `⚠️ شما ${overdue} پیگیری عقب‌افتاده دارید. لطفاً ابتدا آن‌ها را انجام دهید.`;
+            else if (db.tasks.filter(t => !t.done).length > 0) aiMsg = `🎯 شما ${db.tasks.filter(t => !t.done).length} کار در انتظار دارید.`;
+            else if (total > 0) aiMsg = "🎉 عالی! تمام کارهای شما انجام شده است.";
+            
+            document.getElementById('aiText').innerText = aiMsg;
+
+            // نمایش 3 کار اول در داشبورد
+            const dashList = document.getElementById('dashTaskList');
+            const sortedTasks = [...db.tasks].filter(t => !t.done).sort((a,b) => (a.date||'').localeCompare(b.date||'')).slice(0, 3);
+            
+            if(sortedTasks.length === 0) {
+                dashList.innerHTML = '<div class="empty"><i class="ph ph-check-circle"></i><br>کار عقب‌افتاده‌ای ندارید.</div>';
+            } else {
+                dashList.innerHTML = sortedTasks.map(t => createTaskHTML(t, true)).join('');
+            }
+        }
+
+        function renderTasks() {
+            const query = document.getElementById('searchTasks').value.toLowerCase();
+            const list = document.getElementById('fullTaskList');
+            
+            let filtered = db.tasks.filter(t => t.title.toLowerCase().includes(query));
+            
+            // مرتب‌سازی: اول انجام نشده‌ها، بعد بر اساس تاریخ
+            filtered.sort((a, b) => {
+                if (a.done !== b.done) return a.done ? 1 : -1;
+                return (a.date || '9999').localeCompare(b.date || '9999');
+            });
+
+            document.getElementById('tasksCount').innerText = filtered.length;
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<div class="empty"><i class="ph ph-clipboard-text"></i><br>هیچ پیگیری‌ای یافت نشد.</div>';
+                return;
+            }
+            list.innerHTML = filtered.map(t => createTaskHTML(t, false)).join('');
+        }
+
+        function renderCustomers() {
+            const query = document.getElementById('searchCustomers').value.toLowerCase();
+            const list = document.getElementById('customerList');
+            
+            const filtered = db.customers.filter(c => 
+                c.name.toLowerCase().includes(query) || 
+                c.company.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<div class="empty"><i class="ph ph-users-three"></i><br>مشتری‌ای یافت نشد.</div>';
+                return;
+            }
+
+            list.innerHTML = filtered.map(c => `
+                <div class="item-card">
+                    <div class="item-info">
+                        <div class="item-title">${c.name}</div>
+                        <div class="item-sub">
+                            <span><i class="ph ph-buildings"></i> ${c.company || 'بدون شرکت'}</span>
+                            <span><i class="ph ph-phone"></i> ${c.phone}</span>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <a href="tel:${c.phone}" class="btn-icon" style="text-decoration:none;"><i class="ph ph-phone-call"></i></a>
+                        <button class="btn-icon del" onclick="deleteCustomer(${c.id})"><i class="ph ph-trash"></i></button>
+                    </div>
                 </div>
-                <div style="display:flex; align-items:center; gap:10px;">
-                    <span class="task-status ${statusClass}">${statusText}</span>
-                    <button class="icon-btn" onclick="deleteTask(${task.id})">🗑</button>
+            `).join('');
+        }
+
+        function createTaskHTML(task, isDashboard) {
+            const today = new Date().toISOString().split('T')[0];
+            const isOverdue = !task.done && task.date && task.date < today;
+            const customer = db.customers.find(c => c.id === task.custId);
+            
+            return `
+                <div class="item-card ${task.priority} ${task.done ? 'done' : ''}">
+                    <div class="item-info" onclick="toggleTask(${task.id})">
+                        <div class="item-title">${task.title}</div>
+                        <div class="item-sub">
+                            ${customer ? `<span><i class="ph ph-user"></i> ${customer.name}</span>` : ''}
+                            <span style="${isOverdue ? 'color:var(--danger)' : ''}">
+                                <i class="ph ph-calendar"></i> ${task.date || 'بدون تاریخ'}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        ${!isDashboard ? `<button class="btn-icon del" onclick="deleteTask(${task.id})"><i class="ph ph-trash"></i></button>` : ''}
+                        <div class="btn-icon" style="color: ${task.done ? 'var(--success)' : 'var(--text-dim)'}">
+                            <i class="ph ${task.done ? 'ph-check-circle' : 'ph-circle'}"></i>
+                        </div>
+                    </div>
                 </div>
             `;
-            list.appendChild(div);
-        });
+        }
 
-        document.getElementById('statTotal').textContent = tasks.length;
-        document.getElementById('statDone').textContent = doneCount;
-        document.getElementById('statPending').textContent = pendingCount;
-        document.getElementById('statOverdue').textContent = overdueCount;
+        // ================== عملیات (CRUD) ==================
+        function toggleTask(id) {
+            const task = db.tasks.find(t => t.id === id);
+            if(task) { task.done = !task.done; saveDB(); }
+        }
 
-        document.getElementById('aiText').textContent = overdueCount > 0 
-            ? `شما ${overdueCount} پیگیری عقب‌افتاده دارید. لطفاً ابتدا آن‌ها را بررسی کنید.`
-            : (pendingCount > 0 ? `شما ${pendingCount} پیگیری در انتظار دارید.` : 'همه کارها انجام شده است! 🎉');
-    }
+        function deleteTask(id) {
+            if(confirm('این پیگیری حذف شود؟')) {
+                db.tasks = db.tasks.filter(t => t.id !== id);
+                saveDB();
+            }
+        }
 
-    function toggleTask(id) {
-        const t = tasks.find(x => x.id === id);
-        if(t) { t.done = !t.done; saveAndRender(); }
-    }
+        function deleteCustomer(id) {
+            if(confirm('با حذف مشتری، پیگیری‌های مربوط به او بدون مشتری می‌شوند. مطمئنید؟')) {
+                db.customers = db.customers.filter(c => c.id !== id);
+                db.tasks.forEach(t => { if(t.custId === id) t.custId = null; });
+                saveDB();
+            }
+        }
 
-    function deleteTask(id) {
-        if(confirm('حذف شود؟')) { tasks = tasks.filter(x => x.id !== id); saveAndRender(); }
-    }
+        // ================== فرم‌ها و مودال‌ها ==================
+        function openModal() {
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('taskModal').classList.add('active');
+        }
 
-    function addTask() {
-        const title = document.getElementById('inputTitle').value;
-        if(!title) return alert('عنوان را وارد کنید');
-        
-        tasks.push({
-            id: Date.now(),
-            title: title,
-            date: document.getElementById('inputDate').value,
-            priority: document.getElementById('inputPriority').value,
-            done: false
-        });
-        saveAndRender();
-        closeModal();
-    }
+        function openCustomerModal() {
+            document.getElementById('custName').value = '';
+            document.getElementById('custPhone').value = '';
+            document.getElementById('custCompany').value = '';
+            document.getElementById('customerModal').classList.add('active');
+        }
 
-    function openModal() {
-        document.getElementById('modalOverlay').classList.add('active');
-        document.getElementById('inputTitle').value = '';
-    }
-    function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
 
-    render();
-</script>
+        function updateCustomerSelect() {
+            const select = document.getElementById('taskCustomer');
+            select.innerHTML = '<option value="">بدون مشتری</option>' + 
+                db.customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+        }
+
+        function saveTask() {
+            const title = document.getElementById('taskTitle').value.trim();
+            if(!title) return alert('عنوان پیگیری را وارد کنید');
+
+            db.tasks.push({
+                id: Date.now(),
+                title: title,
+                custId: document.getElementById('taskCustomer').value ? Number(document.getElementById('taskCustomer').value) : null,
+                date: document.getElementById('taskDate').value,
+                priority: document.getElementById('taskPriority').value,
+                done: false
+            });
+            saveDB();
+            closeModal('taskModal');
+        }
+
+        function saveCustomer() {
+            const name = document.getElementById('custName').value.trim();
+            if(!name) return alert('نام مشتری الزامی است');
+
+            db.customers.push({
+                id: Date.now(),
+                name: name,
+                phone: document.getElementById('custPhone').value.trim(),
+                company: document.getElementById('custCompany').value.trim()
+            });
+            saveDB();
+            closeModal('customerModal');
+        }
+
+        function clearData() {
+            if(confirm('هشدار! تمام داده‌ها پاک می‌شوند. ادامه می‌دهید؟')) {
+                localStorage.removeItem('navidProDB');
+                location.reload();
+            }
+        }
+
+        // ================== شروع برنامه ==================
+        updateUI();
+
+        // ثبت سرویس ورکر برای PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(err => console.log('SW Error', err));
+        }
+    </script>
 </body>
 </html>
